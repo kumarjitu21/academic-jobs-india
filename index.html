@@ -432,37 +432,39 @@
     if (p.keywords) qs.push(p.keywords);
     return qs.join(' ');
   }
-  // Google site:-search for portals that have no usable filter URL of their own.
-  function siteSearch(domain, p, tail) {
-    const bits = [p.position, p.subject, p.location, tail || 'recruitment', new Date().getFullYear()]
+  // Google web search including the portal name (not site:-restricted).
+  // site:-restricted searches often return nothing on dormant sites; naming the
+  // site as a keyword pulls in both the site's own pages and third-party coverage.
+  function nameSearch(siteName, p, tail) {
+    const bits = [siteName, p.position, p.subject, p.location, tail || 'recruitment', new Date().getFullYear()]
       .filter(Boolean).join(' ');
-    return `https://www.google.com/search?q=${enc('site:' + domain + ' ' + bits)}`;
+    return `https://www.google.com/search?q=${enc(bits)}`;
   }
 
   // ---------- Source definitions ----------
   const SOURCES = [
-    { id:'ugc', cat:'official', name:'UGC Notifications', host:'ugc.gov.in',
-      desc:'UGC circulars filtered to your position, subject and year via Google site search.',
-      build: p => siteSearch('ugc.gov.in', p, 'faculty recruitment notification') },
-    { id:'emp-news', cat:'official', name:'Employment News', host:'employmentnews.gov.in',
-      desc:'Government weekly — searched for your position and subject.',
-      build: p => siteSearch('employmentnews.gov.in', p, 'professor faculty vacancy') },
-    { id:'sarkari-prof', cat:'official', name:'Sarkari Result — Professor', host:'sarkariresult.com',
-      desc:'Aggregates central / state government professor and teaching posts.',
-      build: p => siteSearch('sarkariresult.com', p, 'professor teacher vacancy online form') },
-    { id:'ncte', cat:'official', name:'NCTE', host:'ncte.gov.in',
-      desc:'Teacher-education council — searched for current year vacancies.',
-      build: p => siteSearch('ncte.gov.in', p, 'recruitment vacancy') },
-    { id:'aicte', cat:'official', name:'AICTE', host:'aicte-india.org',
-      desc:'Technical-education council — engineering & management faculty searches.',
-      build: p => siteSearch('aicte-india.org', p, 'faculty recruitment') },
+    { id:'ugc', cat:'official', name:'UGC Notifications', host:'google.com',
+      desc:'Google search: UGC + your profile + current year, so results include both UGC circulars and news coverage.',
+      build: p => nameSearch('UGC "University Grants Commission"', p, 'faculty recruitment notification') },
+    { id:'emp-news', cat:'official', name:'Employment News', host:'google.com',
+      desc:'Google search for current Employment News listings matching your profile.',
+      build: p => nameSearch('"Employment News"', p, 'professor faculty vacancy') },
+    { id:'sarkari-prof', cat:'official', name:'Sarkari Result — Professor', host:'google.com',
+      desc:'Google search over Sarkari Result and related aggregators.',
+      build: p => nameSearch('Sarkari Result', p, 'professor teacher vacancy online form') },
+    { id:'ncte', cat:'official', name:'NCTE', host:'google.com',
+      desc:'Google search for NCTE and teacher-education council notifications.',
+      build: p => nameSearch('NCTE', p, 'recruitment vacancy') },
+    { id:'aicte', cat:'official', name:'AICTE', host:'google.com',
+      desc:'Google search for AICTE and technical-education council notifications.',
+      build: p => nameSearch('AICTE', p, 'faculty recruitment') },
 
-    { id:'indianfaculty', cat:'academic', name:'IndianFaculty — via Google', host:'indianfaculty.com',
-      desc:'IndianFaculty has no public search; this searches their site via Google.',
-      build: p => siteSearch('indianfaculty.com', p, 'jobs') },
-    { id:'timesascent', cat:'academic', name:'Times Ascent', host:'timesascent.com',
-      desc:"Times of India's careers vertical — strong academic listings.",
-      build: p => `https://www.timesascent.com/jobsearch?keyword=${enc(keyword(p))}&location=${enc(p.location)}` },
+    { id:'indianfaculty', cat:'academic', name:'IndianFaculty — via Google', host:'google.com',
+      desc:'IndianFaculty has no public search; this Googles their site name along with your profile.',
+      build: p => nameSearch('IndianFaculty', p, 'faculty jobs') },
+    { id:'timesascent', cat:'academic', name:'Times Ascent', host:'google.com',
+      desc:"Times of India's careers vertical — Google search since Times Ascent's own search URL has changed.",
+      build: p => nameSearch('"Times Ascent"', p, 'faculty teaching jobs') },
     { id:'fw-teach', cat:'academic', name:'FreshersWorld — Teaching', host:'freshersworld.com',
       desc:'Large pool, especially for 0-5 years of experience.',
       build: p => {
@@ -470,9 +472,9 @@
         return loc ? `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs-in-${loc}`
                    : `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs`;
       } },
-    { id:'chegg', cat:'academic', name:'Chegg Tutors — India', host:'chegg.com',
-      desc:'Online subject-expert gigs; searched for your subject via Google.',
-      build: p => siteSearch('chegg.com', p, 'tutors India apply') },
+    { id:'chegg', cat:'academic', name:'Chegg Tutors — India', host:'google.com',
+      desc:'Online subject-expert gigs; Google search for Chegg and similar tutor platforms in India.',
+      build: p => nameSearch('Chegg', p, 'tutor expert apply India') },
     { id:'scholar-jobs', cat:'academic', name:'Google Scholar — People', host:'scholar.google.com',
       desc:'Find departments and labs by subject; apply speculatively.',
       build: p => `https://scholar.google.com/scholar?q=${enc((p.subject||'') + ' department India')}` },
@@ -501,10 +503,10 @@
       build: p => `https://www.foundit.in/search/${slug(shortKeyword(p))}-jobs${p.location ? '-in-' + slug(p.location) : ''}` },
     { id:'linkedin', cat:'general', name:'LinkedIn Jobs', host:'linkedin.com',
       desc:'Best for universities, private colleges and research institutes.',
-      build: p => `https://www.linkedin.com/jobs/search/?keywords=${enc(keyword(p))}&location=${enc((p.location || 'India') + ', India')}&f_TPR=r604800` },
+      build: p => `https://www.linkedin.com/jobs/search/?keywords=${enc(keyword(p))}&location=${enc((p.location || 'India') + ', India')}` },
     { id:'indeed', cat:'general', name:'Indeed India', host:'in.indeed.com',
       desc:'Wide reach; listings refreshed daily.',
-      build: p => `https://in.indeed.com/jobs?q=${enc(keyword(p))}&l=${enc(p.location||'India')}&fromage=7` },
+      build: p => `https://in.indeed.com/jobs?q=${enc(keyword(p))}&l=${enc(p.location||'India')}` },
     { id:'glassdoor', cat:'general', name:'Glassdoor India', host:'glassdoor.co.in',
       desc:'See ratings and salary data of institutions.',
       build: p => `https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${enc(keyword(p))}&locT=N&locId=115` },
@@ -512,15 +514,15 @@
     { id:'gnews', cat:'news', name:'Google News — India', host:'news.google.com',
       desc:'Aggregates every Indian outlet on your query.',
       build: p => `https://news.google.com/search?q=${enc(newsQuery(p))}&hl=en-IN&gl=IN&ceid=IN%3Aen` },
-    { id:'gjobs', cat:'news', name:'Google Jobs panel', host:'google.com',
-      desc:'Google\'s job aggregator — pulls from LinkedIn, Indeed, Naukri, etc.',
-      build: p => `https://www.google.com/search?q=${enc(keyword(p) + ' jobs ' + (p.location || 'India'))}&ibp=htl;jobs` },
+    { id:'gjobs', cat:'news', name:'Google Jobs — Search', host:'google.com',
+      desc:"Regular Google search for jobs — click Google's Jobs tab if the panel appears.",
+      build: p => `https://www.google.com/search?q=${enc(keyword(p) + ' jobs ' + (p.location || 'India') + ' recruitment')}` },
     { id:'twitter', cat:'news', name:'X (Twitter) — latest', host:'twitter.com',
       desc:'Many universities post vacancies on X before their website updates.',
       build: p => `https://twitter.com/search?q=${enc(newsQuery(p))}&f=live` },
-    { id:'pib', cat:'news', name:'PIB — Press Releases', host:'pib.gov.in',
-      desc:'Press Information Bureau — searched for central institution vacancies.',
-      build: p => siteSearch('pib.gov.in', p, 'faculty recruitment press release') }
+    { id:'pib', cat:'news', name:'PIB — Press Releases', host:'google.com',
+      desc:'Press Information Bureau — Google search for faculty-recruitment press releases.',
+      build: p => nameSearch('PIB', p, 'faculty recruitment press release') }
   ];
 
   // ---------- Institutions ----------
