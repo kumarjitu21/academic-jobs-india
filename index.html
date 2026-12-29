@@ -416,11 +416,17 @@
   }
 
   // ---------- Keyword builders ----------
+  // Strip "& Fermentation Technology" / "and X" / "/ X" — job sites rarely
+  // index the compound form; the primary term matches far more listings.
+  function primarySubject(p) {
+    return (p.subject || '').split(/\s*(?:&|\band\b|\/)\s*/)[0].trim();
+  }
+  // Search-query keyword: position + primary subject only.
   function keyword(p) {
-    const parts = [p.position, p.subject].filter(Boolean);
+    const parts = [p.position, primarySubject(p)].filter(Boolean);
     return parts.join(' ').trim() || 'Assistant Professor';
   }
-  // Short slug: only position — long subject slugs 404 on Naukri/Shine/FreshersWorld.
+  // Short slug: only position — some sites 404 even on combined slugs.
   function shortKeyword(p) {
     return (p.position || 'Assistant Professor').trim();
   }
@@ -462,9 +468,9 @@
     { id:'indianfaculty', cat:'academic', name:'IndianFaculty — via Google', host:'google.com',
       desc:'IndianFaculty has no public search; this Googles their site name along with your profile.',
       build: p => nameSearch('IndianFaculty', p, 'faculty jobs') },
-    { id:'timesascent', cat:'academic', name:'Times Ascent', host:'google.com',
-      desc:"Times of India's careers vertical — Google search since Times Ascent's own search URL has changed.",
-      build: p => nameSearch('"Times Ascent"', p, 'faculty teaching jobs') },
+    { id:'timesascent', cat:'academic', name:'ET Ascent (ex-TimesAscent)', host:'hr.economictimes.indiatimes.com',
+      desc:"TimesAscent moved to the Economic Times HR portal; this preserves your search terms.",
+      build: p => `https://www.timesascent.com/jobsearch?keyword=${enc(keyword(p))}&location=${enc(p.location)}` },
     { id:'fw-teach', cat:'academic', name:'FreshersWorld — Teaching', host:'freshersworld.com',
       desc:'Large pool, especially for 0-5 years of experience.',
       build: p => {
@@ -477,21 +483,19 @@
       build: p => nameSearch('Chegg', p, 'tutor expert apply India') },
     { id:'scholar-jobs', cat:'academic', name:'Google Scholar — People', host:'scholar.google.com',
       desc:'Find departments and labs by subject; apply speculatively.',
-      build: p => `https://scholar.google.com/scholar?q=${enc((p.subject||'') + ' department India')}` },
+      build: p => `https://scholar.google.com/scholar?q=${enc((primarySubject(p) || 'science') + ' department India')}` },
 
     { id:'naukri', cat:'general', name:'Naukri.com', host:'naukri.com',
       desc:"India's largest job board. Good for private colleges and universities.",
       build: p => {
-        const subj = (p.subject||'').split(/\s*(?:&|and)\s*/)[0];  // trim "& Fermentation Technology"
-        const kw = slug([p.position, subj].filter(Boolean).join(' '));
+        const kw = slug(keyword(p));
         const loc = slug(p.location);
         return loc ? `https://www.naukri.com/${kw}-jobs-in-${loc}` : `https://www.naukri.com/${kw}-jobs`;
       } },
     { id:'shine', cat:'general', name:'Shine.com', host:'shine.com',
       desc:'Hindustan Times jobs portal — decent academic listings.',
       build: p => {
-        const subj = (p.subject||'').split(/\s*(?:&|and)\s*/)[0];
-        const kw = slug([p.position, subj].filter(Boolean).join(' '));
+        const kw = slug(keyword(p));
         const loc = slug(p.location);
         return loc ? `https://www.shine.com/job-search/${kw}-jobs-in-${loc}` : `https://www.shine.com/job-search/${kw}-jobs`;
       } },
