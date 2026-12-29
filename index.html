@@ -420,6 +420,10 @@
     const parts = [p.position, p.subject].filter(Boolean);
     return parts.join(' ').trim() || 'Assistant Professor';
   }
+  // Short slug: only position — long subject slugs 404 on Naukri/Shine/FreshersWorld.
+  function shortKeyword(p) {
+    return (p.position || 'Assistant Professor').trim();
+  }
   function slug(s) { return (s||'').toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-'); }
   function enc(s) { return encodeURIComponent(s||''); }
   function newsQuery(p) {
@@ -428,55 +432,65 @@
     if (p.keywords) qs.push(p.keywords);
     return qs.join(' ');
   }
+  // Google site:-search for portals that have no usable filter URL of their own.
+  function siteSearch(domain, p, tail) {
+    const bits = [p.position, p.subject, p.location, tail || 'recruitment', new Date().getFullYear()]
+      .filter(Boolean).join(' ');
+    return `https://www.google.com/search?q=${enc('site:' + domain + ' ' + bits)}`;
+  }
 
   // ---------- Source definitions ----------
   const SOURCES = [
     { id:'ugc', cat:'official', name:'UGC Notifications', host:'ugc.gov.in',
-      desc:'University Grants Commission — official circulars, NET and faculty rules.',
-      build: p => 'https://www.ugc.gov.in/' },
+      desc:'UGC circulars filtered to your position, subject and year via Google site search.',
+      build: p => siteSearch('ugc.gov.in', p, 'faculty recruitment notification') },
     { id:'emp-news', cat:'official', name:'Employment News', host:'employmentnews.gov.in',
-      desc:'Government weekly paper for public-sector jobs, including universities.',
-      build: p => 'https://www.employmentnews.gov.in/newemp/HomeContent.aspx' },
+      desc:'Government weekly — searched for your position and subject.',
+      build: p => siteSearch('employmentnews.gov.in', p, 'professor faculty vacancy') },
     { id:'sarkari-prof', cat:'official', name:'Sarkari Result — Professor', host:'sarkariresult.com',
       desc:'Aggregates central / state government professor and teaching posts.',
-      build: p => 'https://www.sarkariresult.com/professorjobs.php' },
+      build: p => siteSearch('sarkariresult.com', p, 'professor teacher vacancy online form') },
     { id:'ncte', cat:'official', name:'NCTE', host:'ncte.gov.in',
-      desc:'National Council for Teacher Education — teacher-education vacancies.',
-      build: p => 'https://ncte.gov.in/Website/Index.aspx' },
+      desc:'Teacher-education council — searched for current year vacancies.',
+      build: p => siteSearch('ncte.gov.in', p, 'recruitment vacancy') },
     { id:'aicte', cat:'official', name:'AICTE', host:'aicte-india.org',
-      desc:'All India Council for Technical Education — engineering/management colleges.',
-      build: p => 'https://www.aicte-india.org/' },
+      desc:'Technical-education council — engineering & management faculty searches.',
+      build: p => siteSearch('aicte-india.org', p, 'faculty recruitment') },
 
-    { id:'indianfaculty', cat:'academic', name:'IndianFaculty.com', host:'indianfaculty.com',
-      desc:'Dedicated to faculty and teaching recruitment in India.',
-      build: p => 'https://www.indianfaculty.com/searchjob.aspx' },
+    { id:'indianfaculty', cat:'academic', name:'IndianFaculty — via Google', host:'indianfaculty.com',
+      desc:'IndianFaculty has no public search; this searches their site via Google.',
+      build: p => siteSearch('indianfaculty.com', p, 'jobs') },
     { id:'timesascent', cat:'academic', name:'Times Ascent', host:'timesascent.com',
       desc:"Times of India's careers vertical — strong academic listings.",
       build: p => `https://www.timesascent.com/jobsearch?keyword=${enc(keyword(p))}&location=${enc(p.location)}` },
     { id:'fw-teach', cat:'academic', name:'FreshersWorld — Teaching', host:'freshersworld.com',
       desc:'Large pool, especially for 0-5 years of experience.',
       build: p => {
-        const kw = slug(keyword(p)); const loc = slug(p.location);
+        const kw = slug(shortKeyword(p)); const loc = slug(p.location);
         return loc ? `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs-in-${loc}`
                    : `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs`;
       } },
-    { id:'chegg', cat:'academic', name:'Chegg — Subject Experts', host:'chegg.com',
-      desc:'Online subject-expert and part-time teaching gigs.',
-      build: p => 'https://www.chegg.com/jobs/india' },
+    { id:'chegg', cat:'academic', name:'Chegg Tutors — India', host:'chegg.com',
+      desc:'Online subject-expert gigs; searched for your subject via Google.',
+      build: p => siteSearch('chegg.com', p, 'tutors India apply') },
     { id:'scholar-jobs', cat:'academic', name:'Google Scholar — People', host:'scholar.google.com',
       desc:'Find departments and labs by subject; apply speculatively.',
-      build: p => `https://scholar.google.com/scholar?q=${enc(p.subject + ' department India')}` },
+      build: p => `https://scholar.google.com/scholar?q=${enc((p.subject||'') + ' department India')}` },
 
     { id:'naukri', cat:'general', name:'Naukri.com', host:'naukri.com',
       desc:"India's largest job board. Good for private colleges and universities.",
       build: p => {
-        const kw = slug(keyword(p)); const loc = slug(p.location);
+        const subj = (p.subject||'').split(/\s*(?:&|and)\s*/)[0];  // trim "& Fermentation Technology"
+        const kw = slug([p.position, subj].filter(Boolean).join(' '));
+        const loc = slug(p.location);
         return loc ? `https://www.naukri.com/${kw}-jobs-in-${loc}` : `https://www.naukri.com/${kw}-jobs`;
       } },
     { id:'shine', cat:'general', name:'Shine.com', host:'shine.com',
       desc:'Hindustan Times jobs portal — decent academic listings.',
       build: p => {
-        const kw = slug(keyword(p)); const loc = slug(p.location);
+        const subj = (p.subject||'').split(/\s*(?:&|and)\s*/)[0];
+        const kw = slug([p.position, subj].filter(Boolean).join(' '));
+        const loc = slug(p.location);
         return loc ? `https://www.shine.com/job-search/${kw}-jobs-in-${loc}` : `https://www.shine.com/job-search/${kw}-jobs`;
       } },
     { id:'timesjobs', cat:'general', name:'TimesJobs', host:'timesjobs.com',
@@ -484,13 +498,13 @@
       build: p => `https://www.timesjobs.com/candidate/job-search.html?from=submit&txtKeywords=${enc(keyword(p))}&txtLocation=${enc(p.location)}` },
     { id:'foundit', cat:'general', name:'Foundit (Monster)', host:'foundit.in',
       desc:'Formerly Monster India.',
-      build: p => `https://www.foundit.in/srp/results?query=${enc(keyword(p))}&locations=${enc(p.location)}` },
+      build: p => `https://www.foundit.in/search/${slug(shortKeyword(p))}-jobs${p.location ? '-in-' + slug(p.location) : ''}` },
     { id:'linkedin', cat:'general', name:'LinkedIn Jobs', host:'linkedin.com',
       desc:'Best for universities, private colleges and research institutes.',
-      build: p => `https://www.linkedin.com/jobs/search/?keywords=${enc(keyword(p))}&location=${enc((p.location || 'India') + ', India')}` },
+      build: p => `https://www.linkedin.com/jobs/search/?keywords=${enc(keyword(p))}&location=${enc((p.location || 'India') + ', India')}&f_TPR=r604800` },
     { id:'indeed', cat:'general', name:'Indeed India', host:'in.indeed.com',
       desc:'Wide reach; listings refreshed daily.',
-      build: p => `https://in.indeed.com/jobs?q=${enc(keyword(p))}&l=${enc(p.location)}` },
+      build: p => `https://in.indeed.com/jobs?q=${enc(keyword(p))}&l=${enc(p.location||'India')}&fromage=7` },
     { id:'glassdoor', cat:'general', name:'Glassdoor India', host:'glassdoor.co.in',
       desc:'See ratings and salary data of institutions.',
       build: p => `https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${enc(keyword(p))}&locT=N&locId=115` },
@@ -504,9 +518,9 @@
     { id:'twitter', cat:'news', name:'X (Twitter) — latest', host:'twitter.com',
       desc:'Many universities post vacancies on X before their website updates.',
       build: p => `https://twitter.com/search?q=${enc(newsQuery(p))}&f=live` },
-    { id:'ddi', cat:'news', name:'DD India / PIB tenders', host:'pib.gov.in',
-      desc:'Press Information Bureau — early intake for central institutions.',
-      build: p => `https://pib.gov.in/indexd.aspx` }
+    { id:'pib', cat:'news', name:'PIB — Press Releases', host:'pib.gov.in',
+      desc:'Press Information Bureau — searched for central institution vacancies.',
+      build: p => siteSearch('pib.gov.in', p, 'faculty recruitment press release') }
   ];
 
   // ---------- Institutions ----------
