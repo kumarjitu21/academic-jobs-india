@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Academic Jobs India — Personal Feed</title>
+<meta name="claude:search" content="Personal dashboard for finding Indian academic and teaching jobs. Save a candidate profile — subject, qualifications, experience, position type, and locations — and launch filtered searches across UGC, Employment News, IndianFaculty, Naukri, LinkedIn, Google News and institution recruitment pages in one click. Also known as an academic job aggregator, professor vacancy tracker, or faculty hiring launchpad for India.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf8f4;
+    --panel: #ffffff;
+    --panel-2: #f5f2eb;
+    --ink: #1a1e26;
+    --muted: #5a6474;
+    --border: #e5ddcf;
+    --accent: #0a4d68;
+    --accent-ink: #ffffff;
+    --saffron: #d8582c;
+    --ok: #2f7a4a;
+    --shadow: 0 1px 2px rgba(10,20,40,.04), 0 6px 20px -8px rgba(10,20,40,.08);
+    --radius: 12px;
+  }
+  html[data-theme="dark"] {
+    --bg: #0e141b;
+    --panel: #151d27;
+    --panel-2: #1b2531;
+    --ink: #e8ecf1;
+    --muted: #92a0b3;
+    --border: #273241;
+    --accent: #5fb3d8;
+    --accent-ink: #0b1017;
+    --saffron: #ff9566;
+    --ok: #6cc08b;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px -10px rgba(0,0,0,.5);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.5; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+  h1 { font-size: 22px; }
+  h2 { font-size: 18px; margin-bottom: 12px; }
+  h3 { font-size: 15px; font-family: Inter, sans-serif; font-weight: 600; margin-bottom: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+
+  header.topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 24px; background: var(--panel); border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--saffron));
+    display: grid; place-items: center; color: white; font-family: Fraunces, serif; font-weight: 600; font-size: 20px; flex-shrink: 0;
+  }
+  .brand .meta { display: flex; flex-direction: column; min-width: 0; }
+  .brand .meta small { color: var(--muted); font-size: 12px; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  button, .btn {
+    font: inherit; border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  button:hover, .btn:hover { border-color: var(--accent); }
+  button.primary, .btn.primary {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 500;
+  }
+  button.primary:hover { filter: brightness(1.1); }
+  button.ghost { background: transparent; border-color: transparent; color: var(--muted); padding: 6px 10px; }
+  button.ghost:hover { color: var(--ink); background: var(--panel-2); border-color: var(--border); }
+
+  main {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  @media (max-width: 920px) { main { grid-template-columns: 1fr; padding: 16px; gap: 16px; } header.topbar { padding: 12px 16px; } }
+
+  aside.profile {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); align-self: start; position: sticky; top: 80px;
+    max-height: calc(100vh - 100px); overflow-y: auto;
+  }
+  @media (max-width: 920px) { aside.profile { position: static; max-height: none; } }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+  .field > label.lbl { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  input[type="text"], input[type="search"], select, textarea {
+    font: inherit; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--bg); color: var(--ink); width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10,77,104,.12); }
+  textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+
+  fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 0 0 14px 0; background: var(--panel-2); }
+  fieldset legend { font-size: 12px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .04em; padding: 0 6px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  .chip-row label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; padding: 3px 6px; border-radius: 6px; }
+  .chip-row label:hover { background: var(--bg); }
+  .chip-row input[type="checkbox"] { accent-color: var(--accent); }
+
+  .section-sub {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px;
+  }
+  .section-sub .section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+  .section-sub .section-head p { color: var(--muted); font-size: 13px; margin: 0; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px; transition: all .15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .card .head { display: flex; align-items: center; gap: 10px; }
+  .card .avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--panel); border: 1px solid var(--border); display: grid; place-items: center; font-weight: 600; font-size: 14px; color: var(--accent); flex-shrink: 0; }
+  .card .title { font-weight: 600; font-size: 14px; flex: 1; min-width: 0; }
+  .card .host { font-size: 11px; color: var(--muted); }
+  .card .desc { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .card .actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
+  .card button { padding: 6px 10px; font-size: 13px; }
+  .card .url-preview { font-size: 11px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; word-break: break-all; opacity: .6; }
+  .card.checked { border-color: var(--ok); }
+  .card.checked::after { content: ""; }
+  .card .stamp { font-size: 11px; color: var(--ok); font-weight: 500; }
+
+  .inst-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+  .inst-grid a {
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel-2);
+    font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; transition: all .15s;
+  }
+  .inst-grid a:hover { border-color: var(--accent); background: var(--panel); text-decoration: none; }
+  .inst-grid a .tag { font-size: 10px; color: var(--muted); margin-left: auto; }
+
+  details.howto summary { cursor: pointer; font-weight: 500; color: var(--muted); padding: 8px 0; }
+  details.howto summary:hover { color: var(--ink); }
+  details.howto ol, details.howto ul { margin: 10px 0 0 0; padding-left: 18px; color: var(--muted); }
+  details.howto li { margin-bottom: 6px; }
+
+  .pill-filter { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .pill-filter button { padding: 4px 12px; font-size: 13px; border-radius: 16px; background: var(--panel-2); }
+  .pill-filter button.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 24px; max-width: 1400px; margin: 0 auto; }
+  .footer code { background: var(--panel-2); padding: 1px 6px; border-radius: 4px; font-size: 11px; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--ink); color: var(--bg); padding: 10px 18px; border-radius: 20px; font-size: 13px;
+    opacity: 0; transition: all .2s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div class="meta">
+      <h1>Academic Jobs India</h1>
+      <small>Personal feed · Teaching, Research &amp; Faculty roles</small>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button id="openAll" class="primary" title="Open the top 6 sources in new tabs, each with your filters applied">Open top 6 sources</button>
+    <button id="themeToggle" class="ghost" aria-label="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <aside class="profile" aria-label="Candidate profile">
+    <h2>Candidate profile</h2>
+    <div class="field">
+      <label class="lbl" for="name">Name</label>
+      <input type="text" id="name" placeholder="e.g. Dr. Priya Sharma">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="subject">Primary subject area</label>
+      <select id="subject">
+        <option value="">— pick one —</option>
+        <option>English Literature</option>
+        <option>Hindi Literature</option>
+        <option>Sanskrit</option>
+        <option>Commerce</option>
+        <option>Economics</option>
+        <option>Management</option>
+        <option>Accounting &amp; Finance</option>
+        <option>Mathematics</option>
+        <option>Statistics</option>
+        <option>Physics</option>
+        <option>Chemistry</option>
+        <option>Biology</option>
+        <option>Biotechnology</option>
+        <option>Botany</option>
+        <option>Zoology</option>
+        <option>Computer Science</option>
+        <option>Information Technology</option>
+        <option>Electronics</option>
+        <option>Mechanical Engineering</option>
+        <option>Civil Engineering</option>
+        <option>Electrical Engineering</option>
+        <option>Chemical Engineering</option>
+        <option>History</option>
+        <option>Political Science</option>
+        <option>Public Administration</option>
+        <option>Sociology</option>
+        <option>Psychology</option>
+        <option>Philosophy</option>
+        <option>Geography</option>
+        <option>Law</option>
+        <option>Education</option>
+        <option>Library Science</option>
+        <option>Physical Education</option>
+        <option>Fine Arts</option>
+        <option>Music</option>
+        <option>Social Work</option>
+        <option>Journalism &amp; Mass Communication</option>
+        <option>Nursing</option>
+        <option>Pharmacy</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="position">Primary position</label>
+      <select id="position">
+        <option>Assistant Professor</option>
+        <option>Associate Professor</option>
+        <option>Professor</option>
+        <option>Lecturer</option>
+        <option>Guest Faculty</option>
+        <option>Visiting Faculty</option>
+        <option>Research Associate</option>
+        <option>Post Doctoral Fellow</option>
+        <option>PGT</option>
+        <option>TGT</option>
+        <option>Principal</option>
+        <option>Head of Department</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="location">Primary location</label>
+      <input type="text" id="location" list="loc-list" placeholder="e.g. Hyderabad">
+      <datalist id="loc-list">
+        <option>Delhi</option><option>Mumbai</option><option>Bengaluru</option>
+        <option>Hyderabad</option><option>Chennai</option><option>Kolkata</option>
+        <option>Pune</option><option>Ahmedabad</option><option>Jaipur</option>
+        <option>Lucknow</option><option>Chandigarh</option><option>Bhopal</option>
+        <option>Nagpur</option><option>Indore</option><option>Visakhapatnam</option>
+        <option>Coimbatore</option><option>Thiruvananthapuram</option><option>Kochi</option>
+        <option>Guwahati</option><option>Bhubaneswar</option><option>Patna</option>
+        <option>Ranchi</option><option>Dehradun</option><option>Varanasi</option>
+      </datalist>
+    </div>
+
+    <fieldset>
+      <legend>Qualifications</legend>
+      <div class="chip-row">
+        <label><input type="checkbox" id="q_phd"> PhD</label>
+        <label><input type="checkbox" id="q_net"> UGC-NET</label>
+        <label><input type="checkbox" id="q_jrf"> JRF</label>
+        <label><input type="checkbox" id="q_set"> SET / SLET</label>
+        <label><input type="checkbox" id="q_mphil"> M.Phil</label>
+        <label><input type="checkbox" id="q_pg"> Masters</label>
+        <label><input type="checkbox" id="q_bed"> B.Ed</label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="lbl" for="experience">Experience</label>
+      <select id="experience">
+        <option>Fresher</option>
+        <option>0-3 years</option>
+        <option>3-7 years</option>
+        <option>7-15 years</option>
+        <option>15+ years</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="keywords">Extra keywords (optional)</label>
+      <input type="text" id="keywords" placeholder="autonomous college, NAAC A+, central university">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="excludes">Exclude keywords (optional)</label>
+      <input type="text" id="excludes" placeholder="sales, insurance, BPO">
+    </div>
+
+    <details class="howto">
+      <summary>Why only a launchpad?</summary>
+      <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+        Indian government and university sites don't expose public RSS or allow cross-site fetches, so no static page can pull them in live.
+        Instead this builds the right filtered URL for each source and opens it in one click — faster than typing filters on every site.
+      </p>
+    </details>
+  </aside>
+
+  <section>
+    <div class="section-sub">
+      <div class="section-head">
+        <div>
+          <h2>Live sources</h2>
+          <p>Each card opens the source in a new tab with your profile applied as filters.</p>
+        </div>
+      </div>
+      <div class="pill-filter" id="pills">
+        <button data-cat="all" class="active">All</button>
+        <button data-cat="official">Government / Official</button>
+        <button data-cat="academic">Academic boards</button>
+        <button data-cat="general">General portals</button>
+        <button data-cat="news">News &amp; social</button>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="section-sub">
+      <div class="section-head">
+        <div>
+          <h2>Top institutions — direct recruitment pages</h2>
+          <p>Opens a Google site-search for current faculty vacancies on each institution's domain.</p>
+        </div>
+      </div>
+      <h3>IITs &amp; IISc</h3>
+      <div class="inst-grid" id="inst-iit"></div>
+      <h3 style="margin-top:16px;">IIMs</h3>
+      <div class="inst-grid" id="inst-iim"></div>
+      <h3 style="margin-top:16px;">Central &amp; State Universities</h3>
+      <div class="inst-grid" id="inst-univ"></div>
+      <h3 style="margin-top:16px;">Private &amp; Deemed Universities</h3>
+      <div class="inst-grid" id="inst-priv"></div>
+      <h3 style="margin-top:16px;">Research Councils</h3>
+      <div class="inst-grid" id="inst-res"></div>
+    </div>
+
+    <div class="section-sub">
+      <div class="section-head"><h2>Weekly routine</h2></div>
+      <details class="howto" open>
+        <summary>A 20-minute Sunday check</summary>
+        <ol>
+          <li><strong>UGC &amp; Employment News</strong> — official notifications first (deadlines are strict).</li>
+          <li><strong>Google News + Google Jobs</strong> — pick up this week's news stories about vacancies.</li>
+          <li><strong>Naukri, LinkedIn, Indeed</strong> — sort by "last 7 days" once the search opens.</li>
+          <li><strong>IndianFaculty &amp; TimesAscent</strong> — niche academic feeds, often have earlier leads.</li>
+          <li><strong>Top institutions</strong> — scan 4-5 that match the preferred location.</li>
+          <li>Set up <strong>email alerts</strong> on Naukri, Shine and LinkedIn once; they'll push new listings.</li>
+        </ol>
+      </details>
+      <details class="howto">
+        <summary>Documents to keep ready for quick applications</summary>
+        <ul>
+          <li>CV (plain and university-format, with API score if PhD+)</li>
+          <li>PhD / NET / SET certificates (scanned, single PDF)</li>
+          <li>Publication list with DOIs and Scopus/Web of Science IDs</li>
+          <li>No-objection certificate (if currently employed)</li>
+          <li>Caste / EWS certificate if claiming reservation</li>
+          <li>Teaching philosophy statement (one page)</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<div class="footer">
+  Your profile is saved only in this browser. Open this page from any device after sign-in to re-apply it.
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = id => document.getElementById(id);
+
+  // ---------- Profile state ----------
+  function getProfile() {
+    const q = id => $(id).checked;
+    return {
+      name: $('name').value.trim(),
+      subject: $('subject').value.trim(),
+      position: $('position').value.trim(),
+      location: $('location').value.trim(),
+      q_phd: q('q_phd'), q_net: q('q_net'), q_jrf: q('q_jrf'),
+      q_set: q('q_set'), q_mphil: q('q_mphil'), q_pg: q('q_pg'), q_bed: q('q_bed'),
+      experience: $('experience').value,
+      keywords: $('keywords').value.trim(),
+      excludes: $('excludes').value.trim(),
+    };
+  }
+
+  // ---------- Keyword builders ----------
+  function keyword(p) {
+    const parts = [p.position, p.subject].filter(Boolean);
+    return parts.join(' ').trim() || 'Assistant Professor';
+  }
+  function slug(s) { return (s||'').toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-'); }
+  function enc(s) { return encodeURIComponent(s||''); }
+  function newsQuery(p) {
+    const qs = [keyword(p), 'vacancy', 'India'];
+    if (p.location) qs.splice(2, 0, p.location);
+    if (p.keywords) qs.push(p.keywords);
+    return qs.join(' ');
+  }
+
+  // ---------- Source definitions ----------
+  const SOURCES = [
+    { id:'ugc', cat:'official', name:'UGC Notifications', host:'ugc.gov.in',
+      desc:'University Grants Commission — official circulars, NET and faculty rules.',
+      build: p => 'https://www.ugc.gov.in/' },
+    { id:'emp-news', cat:'official', name:'Employment News', host:'employmentnews.gov.in',
+      desc:'Government weekly paper for public-sector jobs, including universities.',
+      build: p => 'https://www.employmentnews.gov.in/newemp/HomeContent.aspx' },
+    { id:'sarkari-prof', cat:'official', name:'Sarkari Result — Professor', host:'sarkariresult.com',
+      desc:'Aggregates central / state government professor and teaching posts.',
+      build: p => 'https://www.sarkariresult.com/professorjobs.php' },
+    { id:'ncte', cat:'official', name:'NCTE', host:'ncte.gov.in',
+      desc:'National Council for Teacher Education — teacher-education vacancies.',
+      build: p => 'https://ncte.gov.in/Website/Index.aspx' },
+    { id:'aicte', cat:'official', name:'AICTE', host:'aicte-india.org',
+      desc:'All India Council for Technical Education — engineering/management colleges.',
+      build: p => 'https://www.aicte-india.org/' },
+
+    { id:'indianfaculty', cat:'academic', name:'IndianFaculty.com', host:'indianfaculty.com',
+      desc:'Dedicated to faculty and teaching recruitment in India.',
+      build: p => 'https://www.indianfaculty.com/searchjob.aspx' },
+    { id:'timesascent', cat:'academic', name:'Times Ascent', host:'timesascent.com',
+      desc:"Times of India's careers vertical — strong academic listings.",
+      build: p => `https://www.timesascent.com/jobsearch?keyword=${enc(keyword(p))}&location=${enc(p.location)}` },
+    { id:'fw-teach', cat:'academic', name:'FreshersWorld — Teaching', host:'freshersworld.com',
+      desc:'Large pool, especially for 0-5 years of experience.',
+      build: p => {
+        const kw = slug(keyword(p)); const loc = slug(p.location);
+        return loc ? `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs-in-${loc}`
+                   : `https://www.freshersworld.com/jobs/jobsearch/${kw}-jobs`;
+      } },
+    { id:'chegg', cat:'academic', name:'Chegg — Subject Experts', host:'chegg.com',
+      desc:'Online subject-expert and part-time teaching gigs.',
+      build: p => 'https://www.chegg.com/jobs/india' },
+    { id:'scholar-jobs', cat:'academic', name:'Google Scholar — People', host:'scholar.google.com',
+      desc:'Find departments and labs by subject; apply speculatively.',
+      build: p => `https://scholar.google.com/scholar?q=${enc(p.subject + ' department India')}` },
+
+    { id:'naukri', cat:'general', name:'Naukri.com', host:'naukri.com',
+      desc:"India's largest job board. Good for private colleges and universities.",
+      build: p => {
+        const kw = slug(keyword(p)); const loc = slug(p.location);
+        return loc ? `https://www.naukri.com/${kw}-jobs-in-${loc}` : `https://www.naukri.com/${kw}-jobs`;
+      } },
+    { id:'shine', cat:'general', name:'Shine.com', host:'shine.com',
+      desc:'Hindustan Times jobs portal — decent academic listings.',
+      build: p => {
+        const kw = slug(keyword(p)); const loc = slug(p.location);
+        return loc ? `https://www.shine.com/job-search/${kw}-jobs-in-${loc}` : `https://www.shine.com/job-search/${kw}-jobs`;
+      } },
+    { id:'timesjobs', cat:'general', name:'TimesJobs', host:'timesjobs.com',
+      desc:'Mid-senior academic and administrative roles.',
+      build: p => `https://www.timesjobs.com/candidate/job-search.html?from=submit&txtKeywords=${enc(keyword(p))}&txtLocation=${enc(p.location)}` },
+    { id:'foundit', cat:'general', name:'Foundit (Monster)', host:'foundit.in',
+      desc:'Formerly Monster India.',
+      build: p => `https://www.foundit.in/srp/results?query=${enc(keyword(p))}&locations=${enc(p.location)}` },
+    { id:'linkedin', cat:'general', name:'LinkedIn Jobs', host:'linkedin.com',
+      desc:'Best for universities, private colleges and research institutes.',
+      build: p => `https://www.linkedin.com/jobs/search/?keywords=${enc(keyword(p))}&location=${enc((p.location || 'India') + ', India')}` },
+    { id:'indeed', cat:'general', name:'Indeed India', host:'in.indeed.com',
+      desc:'Wide reach; listings refreshed daily.',
+      build: p => `https://in.indeed.com/jobs?q=${enc(keyword(p))}&l=${enc(p.location)}` },
+    { id:'glassdoor', cat:'general', name:'Glassdoor India', host:'glassdoor.co.in',
+      desc:'See ratings and salary data of institutions.',
+      build: p => `https://www.glassdoor.co.in/Job/jobs.htm?sc.keyword=${enc(keyword(p))}&locT=N&locId=115` },
+
+    { id:'gnews', cat:'news', name:'Google News — India', host:'news.google.com',
+      desc:'Aggregates every Indian outlet on your query.',
+      build: p => `https://news.google.com/search?q=${enc(newsQuery(p))}&hl=en-IN&gl=IN&ceid=IN%3Aen` },
+    { id:'gjobs', cat:'news', name:'Google Jobs panel', host:'google.com',
+      desc:'Google\'s job aggregator — pulls from LinkedIn, Indeed, Naukri, etc.',
+      build: p => `https://www.google.com/search?q=${enc(keyword(p) + ' jobs ' + (p.location || 'India'))}&ibp=htl;jobs` },
+    { id:'twitter', cat:'news', name:'X (Twitter) — latest', host:'twitter.com',
+      desc:'Many universities post vacancies on X before their website updates.',
+      build: p => `https://twitter.com/search?q=${enc(newsQuery(p))}&f=live` },
+    { id:'ddi', cat:'news', name:'DD India / PIB tenders', host:'pib.gov.in',
+      desc:'Press Information Bureau — early intake for central institutions.',
+      build: p => `https://pib.gov.in/indexd.aspx` }
+  ];
+
+  // ---------- Institutions ----------
+  function instLink(domain) {
+    return p => `https://www.google.com/search?q=${enc(`site:${domain} faculty recruitment ${p.subject||''} ${new Date().getFullYear()}`)}`;
+  }
+  const IITS = [
+    ['IIT Delhi','iitd.ac.in'],['IIT Bombay','iitb.ac.in'],['IIT Madras','iitm.ac.in'],
+    ['IIT Kanpur','iitk.ac.in'],['IIT Kharagpur','iitkgp.ac.in'],['IIT Roorkee','iitr.ac.in'],
+    ['IIT Guwahati','iitg.ac.in'],['IIT Hyderabad','iith.ac.in'],['IIT Indore','iiti.ac.in'],
+    ['IIT BHU','iitbhu.ac.in'],['IISc Bangalore','iisc.ac.in'],['TIFR','tifr.res.in'],
+  ];
+  const IIMS = [
+    ['IIM Ahmedabad','iima.ac.in'],['IIM Bangalore','iimb.ac.in'],['IIM Calcutta','iimcal.ac.in'],
+    ['IIM Lucknow','iiml.ac.in'],['IIM Kozhikode','iimk.ac.in'],['IIM Indore','iimidr.ac.in'],
+    ['IIM Udaipur','iimu.ac.in'],['IIM Trichy','iimtrichy.ac.in'],['IIM Rohtak','iimrohtak.ac.in'],
+  ];
+  const UNIV = [
+    ['Delhi University','du.ac.in'],['JNU','jnu.ac.in'],['BHU','bhu.ac.in'],
+    ['AMU','amu.ac.in'],['Jamia Millia Islamia','jmi.ac.in'],['Hyderabad University','uohyd.ac.in'],
+    ['Pondicherry University','pondiuni.edu.in'],['Allahabad University','allduniv.ac.in'],
+    ['Visva-Bharati','visvabharati.ac.in'],['Mumbai University','mu.ac.in'],
+    ['Calcutta University','caluniv.ac.in'],['Osmania University','osmania.ac.in'],
+    ['Madras University','unom.ac.in'],['Punjab University','puchd.ac.in'],
+    ['IGNOU','ignou.ac.in'],['Tezpur University','tezu.ernet.in'],
+  ];
+  const PRIV = [
+    ['Ashoka University','ashoka.edu.in'],['Azim Premji University','azimpremjiuniversity.edu.in'],
+    ['Shiv Nadar University','snu.edu.in'],['OP Jindal Global','jgu.edu.in'],
+    ['BITS Pilani','bits-pilani.ac.in'],['Manipal','manipal.edu'],
+    ['Amity','amity.edu'],['Symbiosis','symbiosis.ac.in'],
+    ['SRM','srmist.edu.in'],['VIT','vit.ac.in'],
+    ['Christ University','christuniversity.in'],['FLAME University','flame.edu.in'],
+  ];
+  const RES = [
+    ['CSIR','csir.res.in'],['ICMR','icmr.gov.in'],['ICSSR','icssr.org'],
+    ['DRDO','drdo.gov.in'],['ISRO','isro.gov.in'],['DST','dst.gov.in'],
+    ['DBT','dbtindia.gov.in'],['DAE','dae.gov.in'],['IISER','iiserpune.ac.in'],
+  ];
+
+  // ---------- Rendering ----------
+  function cardEl(src) {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.cat = src.cat;
+    el.dataset.id = src.id;
+    const letter = src.name.replace(/[^A-Za-z]/g,'').charAt(0).toUpperCase();
+    el.innerHTML = `
+      <div class="head">
+        <div class="avatar">${letter}</div>
+        <div style="flex:1; min-width:0;">
+          <div class="title">${src.name}</div>
+          <div class="host">${src.host}</div>
+        </div>
+        <div class="stamp" data-stamp></div>
+      </div>
+      <div class="desc">${src.desc}</div>
+      <div class="actions">
+        <button class="primary" data-go>Open with filters ↗</button>
+        <button data-copy title="Copy the URL">⧉</button>
+      </div>
+      <div class="url-preview" data-url></div>
+    `;
+    const refresh = () => {
+      const p = getProfile();
+      const url = src.build(p);
+      el.querySelector('[data-url]').textContent = url.length > 80 ? url.slice(0, 77)+'…' : url;
+      el.querySelector('[data-go]').onclick = () => {
+        window.open(url, '_blank', 'noopener');
+        const key = 'checked-'+src.id;
+        try { localStorage.setItem(key, new Date().toISOString()); } catch(e){}
+        updateStamp(el, src.id);
+        el.classList.add('checked');
+      };
+      el.querySelector('[data-copy]').onclick = async () => {
+        try { await navigator.clipboard.writeText(url); toast('URL copied'); }
+        catch(e) { toast('Could not copy'); }
+      };
+    };
+    updateStamp(el, src.id);
+    refresh();
+    return { el, refresh };
+  }
+
+  function updateStamp(el, id) {
+    try {
+      const v = localStorage.getItem('checked-'+id);
+      if (v) {
+        const d = new Date(v);
+        const diff = Date.now() - d.getTime();
+        const mins = Math.floor(diff / 60000);
+        const hrs = Math.floor(mins / 60);
+        const days = Math.floor(hrs / 24);
+        let label;
+        if (days > 0) label = days + 'd ago';
+        else if (hrs > 0) label = hrs + 'h ago';
+        else if (mins > 0) label = mins + 'm ago';
+        else label = 'just now';
+        el.querySelector('[data-stamp]').textContent = '✓ ' + label;
+        el.classList.add('checked');
+      }
+    } catch(e){}
+  }
+
+  const cardRefs = [];
+  function renderCards() {
+    const container = $('cards');
+    container.innerHTML = '';
+    cardRefs.length = 0;
+    SOURCES.forEach(s => {
+      const r = cardEl(s);
+      container.appendChild(r.el);
+      cardRefs.push({src: s, ...r});
+    });
+  }
+  function refreshAll() { cardRefs.forEach(r => r.refresh()); }
+
+  function renderInst(list, containerId) {
+    const c = $(containerId);
+    c.innerHTML = '';
+    list.forEach(([name, domain]) => {
+      const a = document.createElement('a');
+      a.href = '#';
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.innerHTML = `<span>${name}</span><span class="tag">${domain}</span>`;
+      a.onclick = (e) => {
+        a.href = instLink(domain)(getProfile());
+      };
+      c.appendChild(a);
+    });
+  }
+
+  // ---------- Filtering ----------
+  function applyFilter(cat) {
+    document.querySelectorAll('#pills button').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    document.querySelectorAll('#cards .card').forEach(c => {
+      c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+    });
+  }
+  $('pills').addEventListener('click', e => {
+    if (e.target.tagName === 'BUTTON') applyFilter(e.target.dataset.cat);
+  });
+
+  // ---------- Theme ----------
+  function applyTheme(t) {
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch(e){}
+  }
+  $('themeToggle').onclick = () => {
+    const cur = document.documentElement.getAttribute('data-theme');
+    applyTheme(cur === 'dark' ? 'light' : 'dark');
+  };
+  try {
+    const saved = localStorage.getItem('theme');
+    if (saved) applyTheme(saved);
+    else if (matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) applyTheme('dark');
+  } catch(e){}
+
+  // ---------- Open top 6 ----------
+  $('openAll').onclick = () => {
+    const priority = ['ugc','emp-news','gnews','naukri','linkedin','indianfaculty'];
+    const p = getProfile();
+    let opened = 0;
+    priority.forEach(id => {
+      const src = SOURCES.find(s => s.id === id);
+      if (src) { window.open(src.build(p), '_blank', 'noopener'); opened++; }
+    });
+    toast('Opened '+opened+' tabs');
+  };
+
+  // ---------- Toast ----------
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // ---------- React to profile changes ----------
+  document.querySelectorAll('aside.profile input, aside.profile select').forEach(el => {
+    el.addEventListener('input', refreshAll);
+    el.addEventListener('change', refreshAll);
+  });
+
+  renderCards();
+  renderInst(IITS, 'inst-iit');
+  renderInst(IIMS, 'inst-iim');
+  renderInst(UNIV, 'inst-univ');
+  renderInst(PRIV, 'inst-priv');
+  renderInst(RES, 'inst-res');
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
