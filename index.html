@@ -378,19 +378,39 @@
   const $ = id => document.getElementById(id);
 
   // ---------- Profile state ----------
+  const PROFILE_TEXT = ['name','subject','position','location','experience','keywords','excludes'];
+  const PROFILE_CHECK = ['q_phd','q_net','q_jrf','q_set','q_mphil','q_pg','q_bed'];
+  const PROFILE_KEY = 'aji-profile-v1';
+
   function getProfile() {
-    const q = id => $(id).checked;
+    const q = id => !!($(id) && $(id).checked);
+    const t = id => ($(id) ? $(id).value : '').trim();
     return {
-      name: $('name').value.trim(),
-      subject: $('subject').value.trim(),
-      position: $('position').value.trim(),
-      location: $('location').value.trim(),
+      name: t('name'), subject: t('subject'), position: t('position'),
+      location: t('location'), experience: t('experience'),
+      keywords: t('keywords'), excludes: t('excludes'),
       q_phd: q('q_phd'), q_net: q('q_net'), q_jrf: q('q_jrf'),
       q_set: q('q_set'), q_mphil: q('q_mphil'), q_pg: q('q_pg'), q_bed: q('q_bed'),
-      experience: $('experience').value,
-      keywords: $('keywords').value.trim(),
-      excludes: $('excludes').value.trim(),
     };
+  }
+
+  function saveProfile() {
+    try {
+      const data = {};
+      PROFILE_TEXT.forEach(id => { if ($(id)) data[id] = $(id).value; });
+      PROFILE_CHECK.forEach(id => { if ($(id)) data[id] = $(id).checked; });
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(data));
+    } catch(e){}
+  }
+
+  function loadProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      PROFILE_TEXT.forEach(id => { if ($(id) && typeof data[id] === 'string') $(id).value = data[id]; });
+      PROFILE_CHECK.forEach(id => { if ($(id) && typeof data[id] === 'boolean') $(id).checked = data[id]; });
+    } catch(e){}
   }
 
   // ---------- Keyword builders ----------
@@ -619,14 +639,17 @@
   }
 
   // ---------- Filtering ----------
+  let currentFilter = 'all';
   function applyFilter(cat) {
-    document.querySelectorAll('#pills button').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+    currentFilter = cat || 'all';
+    document.querySelectorAll('#pills button').forEach(b => b.classList.toggle('active', b.dataset.cat === currentFilter));
     document.querySelectorAll('#cards .card').forEach(c => {
-      c.style.display = (cat === 'all' || c.dataset.cat === cat) ? '' : 'none';
+      c.style.display = (currentFilter === 'all' || c.dataset.cat === currentFilter) ? '' : 'none';
     });
   }
   $('pills').addEventListener('click', e => {
-    if (e.target.tagName === 'BUTTON') applyFilter(e.target.dataset.cat);
+    const btn = e.target.closest('button');
+    if (btn && btn.dataset.cat) applyFilter(btn.dataset.cat);
   });
 
   // ---------- Theme ----------
@@ -667,12 +690,15 @@
   }
 
   // ---------- React to profile changes ----------
+  const onProfileChange = () => { saveProfile(); refreshAll(); };
   document.querySelectorAll('aside.profile input, aside.profile select').forEach(el => {
-    el.addEventListener('input', refreshAll);
-    el.addEventListener('change', refreshAll);
+    el.addEventListener('input', onProfileChange);
+    el.addEventListener('change', onProfileChange);
   });
 
+  loadProfile();
   renderCards();
+  applyFilter(currentFilter);
   renderInst(IITS, 'inst-iit');
   renderInst(IIMS, 'inst-iim');
   renderInst(UNIV, 'inst-univ');
