@@ -178,7 +178,7 @@
     <h2>Candidate profile</h2>
     <div class="field">
       <label class="lbl" for="name">Name</label>
-      <input type="text" id="name" placeholder="e.g. Dr. Priya Sharma">
+      <input type="text" id="name" value="Neelam Prabha" placeholder="e.g. Dr. Priya Sharma">
     </div>
 
     <div class="field">
@@ -198,6 +198,8 @@
         <option>Chemistry</option>
         <option>Biology</option>
         <option>Biotechnology</option>
+        <option selected>Microbiology &amp; Fermentation Technology</option>
+        <option>Microbiology</option>
         <option>Botany</option>
         <option>Zoology</option>
         <option>Computer Science</option>
@@ -247,7 +249,7 @@
 
     <div class="field">
       <label class="lbl" for="location">Primary location</label>
-      <input type="text" id="location" list="loc-list" placeholder="e.g. Hyderabad">
+      <input type="text" id="location" list="loc-list" value="Bangalore" placeholder="e.g. Hyderabad">
       <datalist id="loc-list">
         <option>Delhi</option><option>Mumbai</option><option>Bengaluru</option>
         <option>Hyderabad</option><option>Chennai</option><option>Kolkata</option>
@@ -263,12 +265,12 @@
     <fieldset>
       <legend>Qualifications</legend>
       <div class="chip-row">
-        <label><input type="checkbox" id="q_phd"> PhD</label>
-        <label><input type="checkbox" id="q_net"> UGC-NET</label>
-        <label><input type="checkbox" id="q_jrf"> JRF</label>
+        <label><input type="checkbox" id="q_phd" checked> PhD</label>
+        <label><input type="checkbox" id="q_net" checked> UGC-NET</label>
+        <label><input type="checkbox" id="q_jrf" checked> JRF</label>
         <label><input type="checkbox" id="q_set"> SET / SLET</label>
         <label><input type="checkbox" id="q_mphil"> M.Phil</label>
-        <label><input type="checkbox" id="q_pg"> Masters</label>
+        <label><input type="checkbox" id="q_pg" checked> Masters</label>
         <label><input type="checkbox" id="q_bed"> B.Ed</label>
       </div>
     </fieldset>
